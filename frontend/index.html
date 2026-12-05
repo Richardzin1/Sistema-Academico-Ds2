@@ -6,7 +6,6 @@
         Declara que o documento utiliza a versão HTML5.
         Essa declaração deve aparecer antes de qualquer tag.
     -->
-    <!DOCTYPE html>
     <meta charset="UTF-8">
 
     <!--
@@ -29,74 +28,11 @@
         Conecta a página ao arquivo de estilos.
 
         O caminho indica que:
-1. partimos da pasta onde está index.html;
-2. entramos na pasta css;
-3. carregamos estilo.css.
+        1. partimos da pasta onde está index.html;
+        2. entramos na pasta css;
+        3. carregamos estilo.css.
     -->
     <link rel="stylesheet" href="./css/estilo.css">
-
-    <!--
-        Carrega a camada Model.
-
-        O Model contém:
-        – o array de alunos;
-        – as validações;
-        – a verificação de RA duplicado;
-        – a criação dos objetos;
-        – os métodos de cadastro e consulta.
-
-        Ele é carregado antes do Controller porque
-        o Controller utilizará AlunoModel.
-    -->
-    <script src="./js/model/aluno-model.js" defer>
-    </script>
-
-    <!--
-        Carrega a camada View.
-
-        Nesta versão, a View será responsável por:
-        – localizar elementos HTML;
-        – ler os valores do formulário;
-        – observar eventos;
-        – apresentar mensagens;
-        – criar linhas na tabela;
-        – apresentar o JSON.
-
-        Ela é carregada antes do Controller porque
-        o Controller utilizará AlunoView.
-    -->
-    <script src="./js/view/aluno-view.js" defer>
-    </script>
-
-    <!--
-        Carrega a camada Controller.
-
-        O Controller coordena a comunicação entre
-        o Model e a View.
-
-        Ele precisa ser carregado por último porque
-        depende dos dois objetos anteriores.
-    -->
-    <script src="./js/controller/aluno-controller.js" defer>
-    </script>
-
-    <!--
-        O atributo defer possui duas funções importantes:
-
-1. permite que o navegador continue lendo o HTML
-           enquanto os arquivos JavaScript são baixados;
-
-2. executa os scripts somente depois que a estrutura
-           HTML tiver sido analisada.
-
-        Os scripts com defer respeitam a ordem em que aparecem:
-
-        aluno-model.js
-              ↓
-        aluno-view.js
-              ↓
-        aluno-controller.js
-    -->
 </head>
 
 <body>
@@ -390,25 +326,10 @@
             <pre id="saida-json">[]</pre>
         </section>
     </main>
+    <script src="./js/model/aluno-model.js" defer></script>
+    <script src="./js/service/aluno-service.js" defer></script>
+    <script src="./js/view/aluno-view.js" defer></script>
+    <script src="./js/controller/aluno-controller.js" defer></script>
 </body>
-<script
-    src="./js/model/aluno-model.js"
-    defer>
-</script>
-
-<script
-    src="./js/service/aluno-service.js"
-    defer>
-</script>
-
-<script
-    src="./js/view/aluno-view.js"
-    defer>
-</script>
-
-<script
-    src="./js/controller/aluno-controller.js"
-    defer>
-</script>
 
 </html>
