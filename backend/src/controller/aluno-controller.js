@@ -1,169 +1,151 @@
 /*
- * Importa o Model de alunos.
+ * Importa o Service.
  */
-import AlunoModel from "../model/aluno-model.js";
+import AlunoService
+  from "../service/aluno-service.js";
 
 /*
- * O Controller coordena as requisições,
- * chama o Model e produz as respostas.
+ * O Controller trabalha com HTTP.
  */
 const AlunoController = {
   /*
-   * Lista todos os alunos.
-   *
    * GET /api/alunos
    */
-  listar(req, res) {
-    const alunos = AlunoModel.listar();
+  async listar(req, res, next) {
+    try {
+      const alunos =
+        await AlunoService.listar();
 
-    return res.status(200).json({
-      total: alunos.length,
-      dados: alunos
-    });
+      return res.status(200).json({
+        total: alunos.length,
+        dados: alunos
+      });
+    } catch (erro) {
+      /*
+       * Encaminha o erro ao middleware global.
+       */
+      next(erro);
+    }
   },
 
   /*
-   * Consulta um aluno pelo ID.
-   *
    * GET /api/alunos/:id
    */
-  buscarPorId(req, res) {
-    /*
-     * Recupera o ID enviado na URL.
-     */
-    const id = req.params.id;
+  async buscarPorId(req, res, next) {
+    try {
+      const resultado =
+        await AlunoService.buscarPorId(
+          req.params.id
+        );
 
-    /*
-     * Solicita a consulta ao Model.
-     */
-    const resultado =
-      AlunoModel.buscarPorId(id);
+      if (!resultado.sucesso) {
+        return res
+          .status(resultado.status)
+          .json({
+            sucesso: false,
+            mensagem: resultado.mensagem
+          });
+      }
 
-    /*
-     * Trata o aluno não encontrado.
-     */
-    if (!resultado.sucesso) {
-      return res
-        .status(resultado.status)
-        .json({
-          sucesso: false,
-          mensagem: resultado.mensagem
-        });
+      return res.status(200).json({
+        sucesso: true,
+        dados: resultado.aluno
+      });
+    } catch (erro) {
+      next(erro);
     }
-
-    /*
-     * Envia o aluno encontrado.
-     */
-    return res.status(200).json({
-      sucesso: true,
-      dados: resultado.aluno
-    });
   },
 
   /*
-   * Cadastra um aluno.
-   *
    * POST /api/alunos
    */
-  cadastrar(req, res) {
-    /*
-     * O corpo JSON está disponível
-     * na propriedade req.body.
-     */
-    const dados = req.body;
+  async cadastrar(req, res, next) {
+    try {
+      const resultado =
+        await AlunoService.cadastrar(
+          req.body
+        );
 
-    const resultado =
-      AlunoModel.cadastrar(dados);
+      if (!resultado.sucesso) {
+        return res
+          .status(resultado.status)
+          .json({
+            sucesso: false,
+            mensagem: resultado.mensagem
+          });
+      }
 
-    if (!resultado.sucesso) {
-      return res
-        .status(resultado.status)
-        .json({
-          sucesso: false,
-          mensagem: resultado.mensagem
-        });
+      return res.status(201).json({
+        sucesso: true,
+        mensagem:
+          "Aluno cadastrado com sucesso.",
+        dados: resultado.aluno
+      });
+    } catch (erro) {
+      next(erro);
     }
-
-    return res.status(201).json({
-      sucesso: true,
-      mensagem: "Aluno cadastrado com sucesso.",
-      dados: resultado.aluno
-    });
   },
 
   /*
-   * Atualiza um aluno.
-   *
    * PUT /api/alunos/:id
    */
-  atualizar(req, res) {
-    /*
-     * O ID vem da URL.
-     */
-    const id = req.params.id;
+  async atualizar(req, res, next) {
+    try {
+      const resultado =
+        await AlunoService.atualizar(
+          req.params.id,
+          req.body
+        );
 
-    /*
-     * Os novos dados vêm do corpo JSON.
-     */
-    const dados = req.body;
+      if (!resultado.sucesso) {
+        return res
+          .status(resultado.status)
+          .json({
+            sucesso: false,
+            mensagem: resultado.mensagem
+          });
+      }
 
-    /*
-     * Solicita a atualização ao Model.
-     */
-    const resultado =
-      AlunoModel.atualizar(id, dados);
-
-    if (!resultado.sucesso) {
-      return res
-        .status(resultado.status)
-        .json({
-          sucesso: false,
-          mensagem: resultado.mensagem
-        });
+      return res.status(200).json({
+        sucesso: true,
+        mensagem:
+          "Aluno atualizado com sucesso.",
+        dados: resultado.aluno
+      });
+    } catch (erro) {
+      next(erro);
     }
-
-    return res.status(200).json({
-      sucesso: true,
-      mensagem: "Aluno atualizado com sucesso.",
-      dados: resultado.aluno
-    });
   },
 
   /*
-   * Exclui um aluno.
-   *
    * DELETE /api/alunos/:id
    */
-  remover(req, res) {
-    /*
-     * Recupera o ID informado na URL.
-     */
-    const id = req.params.id;
+  async remover(req, res, next) {
+    try {
+      const resultado =
+        await AlunoService.remover(
+          req.params.id
+        );
 
-    /*
-     * Solicita a exclusão ao Model.
-     */
-    const resultado =
-      AlunoModel.remover(id);
+      if (!resultado.sucesso) {
+        return res
+          .status(resultado.status)
+          .json({
+            sucesso: false,
+            mensagem: resultado.mensagem
+          });
+      }
 
-    if (!resultado.sucesso) {
-      return res
-        .status(resultado.status)
-        .json({
-          sucesso: false,
-          mensagem: resultado.mensagem
-        });
+      return res.status(200).json({
+        sucesso: true,
+        mensagem:
+          "Aluno excluído com sucesso.",
+        dados: resultado.aluno
+      });
+    } catch (erro) {
+      next(erro);
     }
-
-    return res.status(200).json({
-      sucesso: true,
-      mensagem: "Aluno excluído com sucesso.",
-      dados: resultado.aluno
-    });
   }
 };
 
-/*
- * Exporta o Controller.
- */
 export default AlunoController;

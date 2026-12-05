@@ -1,29 +1,58 @@
 /*
- * Importa a aplicação Express configurada
- * no arquivo app.js.
+ * Carrega o arquivo .env.
+ */
+import "dotenv/config";
+
+/*
+ * Importa a aplicação Express.
  */
 import app from "./app.js";
 
 /*
- * Utiliza a porta definida pelo ambiente
- * ou a porta 3000 durante o desenvolvimento.
+ * Importa o teste da conexão.
  */
-const PORTA = Number(process.env.PORT) || 3000;
+import {
+  testarConexao
+} from "./config/database.js";
 
 /*
- * Permite conexões externas.
- *
- * Essa configuração também será útil
- * durante o deploy no Render.
+ * Configura a porta e o host.
  */
+const PORTA = Number(process.env.PORT) || 3000;
 const HOST = "0.0.0.0";
 
 /*
- * Inicia a aplicação Express.
+ * Inicializa o banco e o servidor.
  */
-app.listen(PORTA, HOST, () => {
+async function iniciarServidor() {
+  try {
+    /*
+     * Verifica o MySQL antes de liberar
+     * o servidor para receber requisições.
+     */
+    await testarConexao();
+
     console.log(
-        'Servidor Express disponível em ' +
-        `http://localhost:${PORTA}`
+      "Conexão com o MySQL realizada com sucesso."
     );
-});
+
+    app.listen(PORTA, HOST, () => {
+      console.log(
+        `Servidor disponível em ` +
+        `http://localhost:${PORTA}`
+      );
+    });
+  } catch (erro) {
+    console.error(
+      "Não foi possível conectar ao MySQL:",
+      erro.message
+    );
+
+    /*
+     * Encerra a aplicação indicando erro.
+     */
+    process.exit(1);
+  }
+}
+
+iniciarServidor();
