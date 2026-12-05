@@ -1,375 +1,373 @@
 /*
- * A View é responsável pela interface.
- *
- * Ela lê o formulário, apresenta mensagens,
- * atualiza a tabela e exibe o JSON.
+ * A View manipula os elementos da interface.
  */
 const AlunoView = {
-    /*
-     * Armazena referências aos elementos HTML.
-     */
-    elementos: {},
+  /*
+   * Armazena as referências aos elementos HTML.
+   */
+  elementos: {},
+
+  /*
+   * Indica se o formulário está em modo de edição.
+   */
+  modoEdicao: false,
+
+  /*
+   * Localiza os elementos da página.
+   */
+  iniciar() {
+    AlunoView.elementos.formulario =
+      document.querySelector("#form-aluno");
+
+    AlunoView.elementos.ra =
+      document.querySelector("#ra");
+
+    AlunoView.elementos.nome =
+      document.querySelector("#nome");
+
+    AlunoView.elementos.email =
+      document.querySelector("#email");
+
+    AlunoView.elementos.curso =
+      document.querySelector("#curso");
+
+    AlunoView.elementos.turma =
+      document.querySelector("#turma");
+
+    AlunoView.elementos.mensagem =
+      document.querySelector("#mensagem");
+
+    AlunoView.elementos.corpoTabela =
+      document.querySelector(
+        "#corpo-tabela-alunos"
+      );
+
+    AlunoView.elementos.saidaJson =
+      document.querySelector("#saida-json");
+
+    AlunoView.elementos.botaoSalvar =
+      document.querySelector("#botao-salvar");
 
     /*
-     * Localiza os elementos da página.
-     *
-     * Este método deve ser executado somente
-     * depois que o HTML estiver carregado.
+     * Novo botão da versão 1.4.
      */
-    iniciar() {
-        AlunoView.elementos.formulario =
-            document.querySelector("#form-aluno");
+    AlunoView.elementos.botaoCancelar =
+      document.querySelector("#botao-cancelar");
+  },
 
-        AlunoView.elementos.ra =
-            document.querySelector("#ra");
+  /*
+   * Configura o envio do formulário.
+   */
+  configurarFormulario(aoEnviar) {
+    AlunoView.elementos.formulario
+      .addEventListener("submit", aoEnviar);
+  },
 
-        AlunoView.elementos.nome =
-            document.querySelector("#nome");
+  /*
+   * Configura o botão de cancelamento.
+   */
+  configurarBotaoCancelar(aoCancelar) {
+    AlunoView.elementos.botaoCancelar
+      .addEventListener("click", aoCancelar);
+  },
 
-        AlunoView.elementos.email =
-            document.querySelector("#email");
-
-        AlunoView.elementos.curso =
-            document.querySelector("#curso");
-
-        AlunoView.elementos.turma =
-            document.querySelector("#turma");
-
-        AlunoView.elementos.mensagem =
-            document.querySelector("#mensagem");
-
-        AlunoView.elementos.corpoTabela =
-            document.querySelector("#corpo-tabela-alunos");
-
-        AlunoView.elementos.saidaJson =
-            document.querySelector("#saida-json");
-
-        AlunoView.elementos.botaoSalvar =
-            document.querySelector("#botao-salvar");
-    },
-
-    /*
-     * Registra a função que será executada
-     * quando o formulário for enviado.
-     */
-    configurarFormulario(aoEnviar) {
-        AlunoView.elementos.formulario.addEventListener(
-            "submit",
-            aoEnviar
+  /*
+   * Configura os botões de editar e excluir.
+   *
+   * Utilizamos um único evento no corpo da tabela.
+   */
+  configurarAcoesTabela(aoEditar, aoExcluir) {
+    AlunoView.elementos.corpoTabela
+      .addEventListener("click", evento => {
+        /*
+         * closest() procura o botão clicado.
+         */
+        const botao = evento.target.closest(
+          "button[data-acao]"
         );
-    },
-
-    /*
-     * Lê os valores digitados no formulário.
-     */
-    lerDados() {
-        return {
-            ra: AlunoView.elementos.ra.value,
-            nome: AlunoView.elementos.nome.value,
-            email: AlunoView.elementos.email.value,
-            curso: AlunoView.elementos.curso.value,
-            turma: AlunoView.elementos.turma.value
-        };
-    },
-
-    /*
-     * Apresenta uma mensagem na interface.
-     *
-     * O tipo pode ser:
-     *
-     * – sucesso;
-     * – erro;
-     * – informacao.
-     */
-    exibirMensagem(mensagem, tipo) {
-        AlunoView.elementos.mensagem.textContent = mensagem;
-
-        AlunoView.elementos.mensagem.className =
-            `mensagem ${tipo}`;
-    },
-
-    /*
-     * Cria uma célula da tabela.
-     *
-     * textContent é utilizado para inserir o texto
-     * de forma segura, sem interpretá-lo como HTML.
-     */
-    criarCelula(valor) {
-        const celula = document.createElement("td");
-
-        celula.textContent = valor;
-
-        return celula;
-    },
-
-    /*
-     * Exibe a lista de alunos na tabela.
-     */
-    exibirLista(alunos) {
-        /*
-         * Remove as linhas exibidas anteriormente.
-         */
-        AlunoView.elementos.corpoTabela.innerHTML = "";
 
         /*
-         * Se o array estiver vazio, cria uma linha
-         * informando que não existem alunos.
+         * Se o clique não ocorreu em um botão
+         * de ação, encerramos a função.
          */
-        if (alunos.length === 0) {
-            const linha = document.createElement("tr");
-            const celula = document.createElement("td");
-
-            celula.colSpan = 7;
-            celula.textContent =
-                "Nenhum aluno foi cadastrado.";
-
-            linha.appendChild(celula);
-
-            AlunoView.elementos.corpoTabela.appendChild(
-                linha
-            );
-
-            return;
+        if (!botao) {
+          return;
         }
 
         /*
-         * Cria uma linha para cada aluno recebido.
+         * Recupera os valores armazenados
+         * nos atributos data-* do botão.
          */
-        alunos.forEach(aluno => {
-            const linha = document.createElement("tr");
+        const acao = botao.dataset.acao;
+        const id = Number(botao.dataset.id);
 
-            linha.appendChild(
-                AlunoView.criarCelula(aluno.id)
-            );
+        if (acao === "editar") {
+          aoEditar(id);
+          return;
+        }
 
-            linha.appendChild(
-                AlunoView.criarCelula(aluno.ra)
-            );
+        if (acao === "excluir") {
+          aoExcluir(id);
+        }
+      });
+  },
 
-            linha.appendChild(
-                AlunoView.criarCelula(aluno.nome)
-            );
+  /*
+   * Lê os campos do formulário.
+   */
+  lerDados() {
+    return {
+      ra: AlunoView.elementos.ra.value,
+      nome: AlunoView.elementos.nome.value,
+      email: AlunoView.elementos.email.value,
+      curso: AlunoView.elementos.curso.value,
+      turma: AlunoView.elementos.turma.value
+    };
+  },
 
-            linha.appendChild(
-                AlunoView.criarCelula(aluno.email)
-            );
+  /*
+   * Preenche o formulário com um aluno
+   * recebido da API.
+   */
+  preencherFormulario(aluno) {
+    AlunoView.elementos.ra.value = aluno.ra;
+    AlunoView.elementos.nome.value = aluno.nome;
+    AlunoView.elementos.email.value = aluno.email;
+    AlunoView.elementos.curso.value = aluno.curso;
+    AlunoView.elementos.turma.value = aluno.turma;
+  },
 
-            linha.appendChild(
-                AlunoView.criarCelula(aluno.curso)
-            );
+  /*
+   * Apresenta uma mensagem na página.
+   */
+  exibirMensagem(mensagem, tipo) {
+    AlunoView.elementos.mensagem.textContent =
+      mensagem;
 
-            linha.appendChild(
-                AlunoView.criarCelula(aluno.turma)
-            );
+    AlunoView.elementos.mensagem.className =
+      `mensagem ${tipo}`;
+  },
 
-            linha.appendChild(
-                AlunoView.criarCelula(
-                    aluno.ativo ? "Sim" : "Não"
-                )
-            );
+  /*
+   * Cria uma célula da tabela.
+   */
+  criarCelula(valor) {
+    const celula = document.createElement("td");
 
-            AlunoView.elementos.corpoTabela.appendChild(
-                linha
-            );
-        });
-    },
+    celula.textContent = valor;
+
+    return celula;
+  },
+
+  /*
+   * Cria um botão de ação.
+   */
+  criarBotao(texto, classe, acao, id) {
+    const botao = document.createElement("button");
 
     /*
-     * Exibe os alunos no formato JSON.
+     * Evita que o botão tente enviar
+     * algum formulário.
      */
-    exibirJson(alunos) {
-        AlunoView.elementos.saidaJson.textContent =
-            JSON.stringify(alunos, null, 2);
-    },
+    botao.type = "button";
+
+    botao.textContent = texto;
+    botao.className = classe;
 
     /*
-     * Limpa os campos depois de um cadastro.
+     * Os atributos data-* armazenam informações
+     * no próprio elemento HTML.
      */
-    limparFormulario() {
-        AlunoView.elementos.formulario.reset();
+    botao.dataset.acao = acao;
+    botao.dataset.id = id;
 
-        /*
-         * Devolve o foco para o campo RA.
-         */
-        AlunoView.elementos.ra.focus();
-    },
+    return botao;
+  },
 
+  /*
+   * Exibe a lista de alunos.
+   */
+  exibirLista(alunos) {
     /*
-     * Altera o estado do formulário durante
-     * uma operação assíncrona.
+     * Limpa as linhas anteriores.
      */
-    alterarEstadoFormulario(processando) {
-        /*
-         * Impede vários envios enquanto a requisição
-         * estiver em andamento.
-         */
-        AlunoView.elementos.botaoSalvar.disabled =
-            processando;
+    AlunoView.elementos.corpoTabela.innerHTML = "";
+
+    if (alunos.length === 0) {
+      const linha = document.createElement("tr");
+      const celula = document.createElement("td");
+
+      /*
+       * Agora a tabela possui oito colunas.
+       */
+      celula.colSpan = 8;
+      celula.textContent =
+        "Nenhum aluno foi cadastrado.";
+
+      linha.appendChild(celula);
+
+      AlunoView.elementos.corpoTabela
+        .appendChild(linha);
+
+      return;
     }
-};
-/*
- * O Controller coordena:
- *
- * – Model;
- * – View;
- * – Service.
- */
-const AlunoController = {
-    /*
-     * Inicializa a aplicação.
-     *
-     * A função é assíncrona porque, ao abrir a página,
-     * consultaremos os alunos no backend.
-     */
-    async iniciar() {
-        /*
-         * Localiza os elementos HTML.
-         */
-        AlunoView.iniciar();
 
-        /*
-         * Configura o evento de envio do formulário.
-         */
-        AlunoView.configurarFormulario(
-            AlunoController.cadastrar
+    alunos.forEach(aluno => {
+      const linha = document.createElement("tr");
+
+      linha.appendChild(
+        AlunoView.criarCelula(aluno.id)
+      );
+
+      linha.appendChild(
+        AlunoView.criarCelula(aluno.ra)
+      );
+
+      linha.appendChild(
+        AlunoView.criarCelula(aluno.nome)
+      );
+
+      linha.appendChild(
+        AlunoView.criarCelula(aluno.email)
+      );
+
+      linha.appendChild(
+        AlunoView.criarCelula(aluno.curso)
+      );
+
+      linha.appendChild(
+        AlunoView.criarCelula(aluno.turma)
+      );
+
+      linha.appendChild(
+        AlunoView.criarCelula(
+          aluno.ativo ? "Sim" : "Não"
+        )
+      );
+
+      /*
+       * Cria a célula das ações.
+       */
+      const celulaAcoes =
+        document.createElement("td");
+
+      celulaAcoes.className = "acoes-tabela";
+
+      /*
+       * Botão de edição.
+       */
+      const botaoEditar =
+        AlunoView.criarBotao(
+          "Editar",
+          "botao-editar",
+          "editar",
+          aluno.id
         );
 
-        /*
-         * Informa que os dados estão sendo carregados.
-         */
-        AlunoView.exibirMensagem(
-            "Carregando alunos...",
-            "informacao"
+      /*
+       * Botão de exclusão.
+       */
+      const botaoExcluir =
+        AlunoView.criarBotao(
+          "Excluir",
+          "botao-excluir",
+          "excluir",
+          aluno.id
         );
 
-        try {
-            /*
-             * Consulta os alunos existentes no servidor.
-             */
-            await AlunoController.atualizarVisualizacao();
+      celulaAcoes.appendChild(botaoEditar);
+      celulaAcoes.appendChild(botaoExcluir);
 
-            AlunoView.exibirMensagem(
-                "Dados carregados com sucesso.",
-                "sucesso"
-            );
-        } catch (erro) {
-            AlunoView.exibirMensagem(
-                erro.message,
-                "erro"
-            );
-        }
-    },
+      linha.appendChild(celulaAcoes);
 
-    /*
-     * Executa o cadastro do aluno.
-     */
-    async cadastrar(evento) {
-        /*
-         * Evita o recarregamento da página.
-         */
-        evento.preventDefault();
+      AlunoView.elementos.corpoTabela
+        .appendChild(linha);
+    });
+  },
 
-        /*
-         * Solicita à View os valores do formulário.
-         */
-        const dadosInformados = AlunoView.lerDados();
+  /*
+   * Exibe os dados no formato JSON.
+   */
+  exibirJson(alunos) {
+    AlunoView.elementos.saidaJson.textContent =
+      JSON.stringify(alunos, null, 2);
+  },
 
-        /*
-         * Encaminha os dados para a validação inicial.
-         */
-        const validacao = AlunoModel.validar(
-            dadosInformados
-        );
-
-        /*
-         * Interrompe o processo caso a validação
-         * do frontend encontre um problema.
-         */
-        if (!validacao.sucesso) {
-            AlunoView.exibirMensagem(
-                validacao.mensagem,
-                "erro"
-            );
-
-            return;
-        }
-
-        /*
-         * Desabilita temporariamente o botão.
-         */
-        AlunoView.alterarEstadoFormulario(true);
-
-        AlunoView.exibirMensagem(
-            "Enviando dados para o servidor...",
-            "informacao"
-        );
-
-        try {
-            /*
-             * Envia o aluno para o backend.
-             */
-            const resultado =
-                await AlunoService.cadastrar(
-                    validacao.dados
-                );
-
-            /*
-             * Consulta novamente a lista do servidor.
-             */
-            await AlunoController.atualizarVisualizacao();
-
-            /*
-             * Limpa o formulário depois do sucesso.
-             */
-            AlunoView.limparFormulario();
-
-            /*
-             * Apresenta a mensagem devolvida pela API.
-             */
-            AlunoView.exibirMensagem(
-                resultado.mensagem,
-                "sucesso"
-            );
-        } catch (erro) {
-            /*
-             * Apresenta erros de validação da API,
-             * RA duplicado ou falha de conexão.
-             */
-            AlunoView.exibirMensagem(
-                erro.message,
-                "erro"
-            );
-        } finally {
-            /*
-             * O bloco finally sempre será executado,
-             * independentemente do sucesso ou do erro.
-             */
-            AlunoView.alterarEstadoFormulario(false);
-        }
-    },
+  /*
+   * Altera o formulário entre:
+   * - modo de cadastro;
+   * - modo de edição.
+   */
+  alterarModoEdicao(editando) {
+    AlunoView.modoEdicao = editando;
 
     /*
-     * Consulta os alunos na API e atualiza a View.
+     * Mostra ou esconde o botão de cancelamento.
      */
-    async atualizarVisualizacao() {
-        /*
-         * Aguarda o Service consultar o backend.
-         */
-        const alunos = await AlunoService.listar();
+    AlunoView.elementos.botaoCancelar.hidden =
+      !editando;
 
-        /*
-         * Atualiza a tabela.
-         */
-        AlunoView.exibirLista(alunos);
+    /*
+     * Altera o texto do botão principal.
+     */
+    AlunoView.elementos.botaoSalvar.textContent =
+      editando
+        ? "Atualizar aluno"
+        : "Cadastrar aluno";
+  },
 
-        /*
-         * Atualiza a apresentação em JSON.
-         */
-        AlunoView.exibirJson(alunos);
+  /*
+   * Altera o estado enquanto uma requisição
+   * estiver sendo processada.
+   */
+  alterarEstadoFormulario(processando) {
+    AlunoView.elementos.botaoSalvar.disabled =
+      processando;
+
+    AlunoView.elementos.botaoCancelar.disabled =
+      processando;
+
+    if (processando) {
+      AlunoView.elementos.botaoSalvar.textContent =
+        AlunoView.modoEdicao
+          ? "Atualizando..."
+          : "Salvando...";
+
+      return;
     }
-};
 
-/*
- * Inicia a aplicação.
- */
-AlunoController.iniciar();
+    AlunoView.elementos.botaoSalvar.textContent =
+      AlunoView.modoEdicao
+        ? "Atualizar aluno"
+        : "Cadastrar aluno";
+  },
+
+  /*
+   * Limpa o formulário.
+   */
+  limparFormulario() {
+    AlunoView.elementos.formulario.reset();
+    AlunoView.elementos.ra.focus();
+  },
+
+  /*
+   * Solicita a confirmação antes da exclusão.
+   */
+  confirmarExclusao() {
+    return confirm(
+      "Deseja realmente excluir este aluno?"
+    );
+  },
+
+  /*
+   * Leva a página até o formulário.
+   */
+  irParaFormulario() {
+    AlunoView.elementos.formulario.scrollIntoView({
+      behavior: "smooth",
+      block: "start"
+    });
+
+    AlunoView.elementos.ra.focus();
+  }
+};

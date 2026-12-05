@@ -29,9 +29,9 @@
         Conecta a página ao arquivo de estilos.
 
         O caminho indica que:
-        1. partimos da pasta onde está index.html;
-        2. entramos na pasta css;
-        3. carregamos estilo.css.
+1. partimos da pasta onde está index.html;
+2. entramos na pasta css;
+3. carregamos estilo.css.
     -->
     <link rel="stylesheet" href="./css/estilo.css">
 
@@ -83,10 +83,10 @@
     <!--
         O atributo defer possui duas funções importantes:
 
-        1. permite que o navegador continue lendo o HTML
+1. permite que o navegador continue lendo o HTML
            enquanto os arquivos JavaScript são baixados;
 
-        2. executa os scripts somente depois que a estrutura
+2. executa os scripts somente depois que a estrutura
            HTML tiver sido analisada.
 
         Os scripts com defer respeitam a ordem em que aparecem:
@@ -227,19 +227,38 @@
                 </div>
 
                 <!--
-                    Botão responsável pelo envio do formulário.
-
-                    type="submit" faz com que o clique dispare
-                    o evento submit no elemento form.
-
-                    A View observará esse evento por meio
-                    de addEventListener().
+                    Agrupa os botões utilizados pelo formulário.
                 -->
                 <div class="acoes-formulario">
-                    <button id="botao-salvar" type="submit">
+                    <!--
+                        Envia o formulário.
+
+                        Seu texto será modificado pela View:
+                        - Cadastrar aluno;
+                        - Atualizar aluno;
+                        - Salvando...;
+                        - Atualizando...
+                    -->
+                    <button
+                        id="botao-salvar"
+                        type="submit">
                         Cadastrar aluno
                     </button>
 
+                    <!--
+                        Cancela uma edição e devolve o formulário
+                        para o modo de cadastro.
+
+                        O atributo hidden mantém o botão escondido
+                        enquanto nenhum aluno estiver em edição.
+                    -->
+                    <button
+                        id="botao-cancelar"
+                        class="botao-secundario"
+                        type="button"
+                        hidden>
+                        Cancelar edição
+                    </button>
                 </div>
             </form>
 
@@ -314,6 +333,7 @@
                             <th>Curso</th>
                             <th>Turma</th>
                             <th>Situação</th>
+                            <th>Ações</th>
                         </tr>
                     </thead>
 
